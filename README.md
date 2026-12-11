@@ -15,9 +15,11 @@ Quotas are discovered at runtime and held in a Redis Lua ledger; a 429 parks tha
 token. 88 test files, 2 CI workflows. → [live](https://ultimate-free-ai-web.vercel.app)
 
 ### [Carrot on Cloud](https://github.com/NeverSpot/carrot-on-cloud) — Node, Express, MySQL, Redis, Nginx
-Contest analytics for 40K+ Codeforces participants. One shared computation per contest instead
-of one per client, elected by a Redis `NX` lock, so a 5-minute window costs a single
-recalculation. Rating deltas use FFT-based seeding: **10,000 contestants 37s → 13ms**.
+A server-side upgrade of the 160★ [Carrot](https://github.com/meooow25/carrot) extension. Carrot
+recomputes the whole contest inside every browser; this recomputes it once per 5-minute window and
+returns only the handles each client can see — **13.2 MB of standings becomes 12 KB (99.91%)**.
+Deltas come from one FFT pass (40,000 contestants in 160 ms), ratings are pre-fetched by an
+18:00 IST cron, and a Redis `NX` lock keeps exactly one worker recomputing. 26 tests, CI.
 → [live](https://carrot-on-cloud.vercel.app)
 
 ### [URL Shortener](https://github.com/NeverSpot/URL-shortener-) — TypeScript, Express, MongoDB, Redis
@@ -29,8 +31,8 @@ touching business logic. → [live](https://url-shortener-mhp8.onrender.com)
 
 | Claim | How it was measured |
 | --- | --- |
-| 10k-contestant deltas in 13ms (from 37s) | `node bench/rating.bench.js` in `carrot-on-cloud` — pairwise seed vs FFT seed, median of 3 runs, single core |
-| 40,000-contestant contest in 160ms | same harness, deltas + performance |
+| 13.2 MB → 12 KB per client | `contest.standings` for contest 1999 (15,960 rows, 13,245,298 bytes) vs the 100-handle slice the server returns |
+| 40,000-contestant recomputation in 160ms | `node bench/rating.bench.js` in `carrot-on-cloud`, median of 3 runs, single core |
 | 26 tests, zero dependencies | `npm test` → `node --test`, Node 20/22 in CI |
 
 ## Elsewhere
